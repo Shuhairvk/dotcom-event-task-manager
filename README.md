@@ -123,10 +123,3 @@ task's project are set through relationships, never from form input.
 - Windows blocked Rollup's native file on my machine, so `package.json` has an override
   that uses the WebAssembly build (`@rollup/wasm-node`). On a normal machine it makes no
   difference.
-
-## What I would do next
-
-- Write feature tests for the policies, since that is the part where a mistake matters most.
-- Move more pages to React or Inertia if the team wants a single-page feel.
-- Add email notifications when a task is assigned to someone.
-- Add comments on tasks.
