@@ -20,7 +20,9 @@ class DatabaseSeeder extends Seeder
         $users = User::factory(2)->create()->prepend($test);
 
         // 5 projects, owners picked from the 3 users
-        $projects = Project::factory(5)->recycle($users)->create();
+        // 2 projects always owned by the test user, 3 random = 5 total
+        $projects = Project::factory(2)->create(['user_id' => $test->id])
+        ->concat(Project::factory(3)->recycle($users)->create());
 
         // 30 tasks, only inside those 5 projects, assigned to those 3 users
         $tasks = Task::factory(30)->recycle($projects)->recycle($users)->create();

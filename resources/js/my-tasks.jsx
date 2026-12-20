@@ -10,6 +10,12 @@ const PRIORITIES = ['low', 'medium', 'high'];
 
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const formatDate = (value) =>
+    value
+        ? new Date(value).toLocaleDateString('en-GB', {
+              day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC',
+          })
+        : '-';
 
 // waits until the user stops typing before we call the API
 function useDebounce(value, delay = 400) {
@@ -21,7 +27,7 @@ function useDebounce(value, delay = 400) {
     return debounced;
 }
 
-function MyTasks({ endpoint }) {
+function MyTasks({ api }) {
     const [filters, setFilters] = useState({ search: '', status: '', priority: '' });
     const [page, setPage] = useState(1);
     const [tasks, setTasks] = useState([]);
@@ -32,7 +38,7 @@ function MyTasks({ endpoint }) {
 
     const search = useDebounce(filters.search);
 
-    // Load tasks whenever page or filters change
+    // Load tasks from the API whenever the page or a filter changes
     useEffect(() => {
         const controller = new AbortController();
         const params = new URLSearchParams({ page });
@@ -42,11 +48,16 @@ function MyTasks({ endpoint }) {
 
         setLoading(true);
 
-        fetch(`${endpoint}?${params}`, {
+        fetch(`${api}/my-tasks?${params}`, {
             headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
             signal: controller.signal,
         })
             .then((res) => {
+                if (res.status === 401) {
+                    window.location.href = '/login';
+                    throw new Error('Please log in again.');
+                }
                 if (!res.ok) throw new Error('Could not load tasks.');
                 return res.json();
             })
@@ -63,11 +74,11 @@ function MyTasks({ endpoint }) {
             });
 
         return () => controller.abort();
-    }, [endpoint, page, search, filters.status, filters.priority]);
+    }, [api, page, search, filters.status, filters.priority]);
 
     function updateFilter(name, value) {
         setFilters((prev) => ({ ...prev, [name]: value }));
-        setPage(1); // go back to the first page when a filter changes
+        setPage(1);
     }
 
     function resetFilters() {
@@ -77,8 +88,9 @@ function MyTasks({ endpoint }) {
 
     async function changeStatus(task, status) {
         setMessage('');
-        const res = await fetch(task.status_url, {
+        const res = await fetch(`${api}/projects/${task.project_id}/tasks/${task.id}/status`, {
             method: 'PATCH',
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 Accept: 'application/json',
@@ -136,7 +148,7 @@ function MyTasks({ endpoint }) {
                         ))}
                     </select>
                 </div>
-                <div>
+                <div className="filter-actions">
                     <button type="button" className="btn btn-sm btn-secondary" onClick={resetFilters}>
                         Reset
                     </button>
@@ -150,47 +162,51 @@ function MyTasks({ endpoint }) {
             {!loading && tasks.length === 0 && <p className="muted">No tasks found.</p>}
 
             {tasks.length > 0 && (
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Title</th>
-                            <th>Project</th>
-                            <th>Status</th>
-                            <th>Priority</th>
-                            <th>Tags</th>
-                            <th>Due</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {tasks.map((task) => (
-                            <tr key={task.id}>
-                                <td><a href={task.url}>{task.title}</a></td>
-                                <td>{task.project.name}</td>
-                                <td>
-                                    <select
-                                        value={task.status}
-                                        onChange={(e) => changeStatus(task, e.target.value)}
-                                    >
-                                        {STATUSES.map(([value, label]) => (
-                                            <option key={value} value={value}>{label}</option>
-                                        ))}
-                                    </select>
-                                </td>
-                                <td>{cap(task.priority)}</td>
-                                <td>
-                                    {task.tags.map((name) => (
-                                        <span key={name} className="badge">{name}</span>
-                                    ))}
-                                </td>
-                                <td>{task.due_date ?? '-'}</td>
+                <div className="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Project</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Tags</th>
+                                <th>Due</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {tasks.map((task) => (
+                                <tr key={task.id}>
+                                    <td>
+                                        <a href={`/projects/${task.project_id}/tasks/${task.id}`}>{task.title}</a>
+                                    </td>
+                                    <td>{task.project?.name}</td>
+                                    <td>
+                                        <select
+                                            value={task.status}
+                                            onChange={(e) => changeStatus(task, e.target.value)}
+                                        >
+                                            {STATUSES.map(([value, label]) => (
+                                                <option key={value} value={value}>{label}</option>
+                                            ))}
+                                        </select>
+                                    </td>
+                                    <td>{cap(task.priority)}</td>
+                                    <td>
+                                        {(task.tags ?? []).map((tag) => (
+                                            <span key={tag.id} className="badge">{tag.name}</span>
+                                        ))}
+                                    </td>
+                                    <td>{formatDate(task.due_date)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             )}
 
             {meta.last_page > 1 && (
-                <div className="actions" style={{ marginTop: 16 }}>
+                <div className="actions pager">
                     <button
                         type="button"
                         className="btn btn-sm btn-secondary"
@@ -215,4 +231,4 @@ function MyTasks({ endpoint }) {
 }
 
 const el = document.getElementById('my-tasks-app');
-createRoot(el).render(<MyTasks endpoint={el.dataset.endpoint} />);
+createRoot(el).render(<MyTasks api={el.dataset.api} />);

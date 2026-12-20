@@ -5,7 +5,7 @@
 @section('content')
 <h2>My tasks</h2>
 
-<div id="my-tasks-app" data-endpoint="{{ route('my-tasks.data') }}">
+<div id="my-tasks-app" data-api="{{ url('/api/v1') }}">
     <p class="muted">Loading...</p>
 </div>
 @endsection

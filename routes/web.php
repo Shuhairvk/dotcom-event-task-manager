@@ -39,7 +39,7 @@ Route::middleware('auth')->group(function () {
         ->scopeBindings();
 
     Route::get('/my-tasks', [MyTaskController::class, 'index'])->name('my-tasks');
-    Route::get('/my-tasks/data', [MyTaskController::class, 'data'])->name('my-tasks.data');
+    // Route::get('/my-tasks/data', [MyTaskController::class, 'data'])->name('my-tasks.data');
 
     Route::resource('tags', TagController::class)->except(['show', 'create']);
 });

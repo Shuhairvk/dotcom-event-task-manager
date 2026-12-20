@@ -11,17 +11,23 @@ class TaskResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'project_id' => $this->project_id,
             'title' => $this->title,
+            'description' => $this->description,
             'status' => $this->status,
             'priority' => $this->priority,
-            'due_date' => $this->due_date?->format('d M Y'),
-            'project' => [
-                'id' => $this->project_id,
+            'due_date' => $this->due_date?->toDateString(),
+            'project' => $this->whenLoaded('project', fn () => [
+                'id' => $this->project->id,
                 'name' => $this->project->name,
-            ],
-            'tags' => $this->tags->pluck('name'),
-            'url' => route('projects.tasks.show', [$this->project_id, $this->id]),
-            'status_url' => route('projects.tasks.status', [$this->project_id, $this->id]),
+            ]),
+            // only id and name are exposed, never the assignee's email or phone
+            'assignee' => $this->whenLoaded('assignee', fn () => [
+                'id' => $this->assignee->id,
+                'name' => $this->assignee->name,
+            ]),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
+            'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
 }
