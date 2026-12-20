@@ -162,47 +162,47 @@ function MyTasks({ api }) {
             {!loading && tasks.length === 0 && <p className="muted">No tasks found.</p>}
 
             {tasks.length > 0 && (
-                <div className="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Title</th>
-                                <th>Project</th>
-                                <th>Status</th>
-                                <th>Priority</th>
-                                <th>Tags</th>
-                                <th>Due</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {tasks.map((task) => (
-                                <tr key={task.id}>
-                                    <td>
-                                        <a href={`/projects/${task.project_id}/tasks/${task.id}`}>{task.title}</a>
-                                    </td>
-                                    <td>{task.project?.name}</td>
-                                    <td>
-                                        <select
-                                            value={task.status}
-                                            onChange={(e) => changeStatus(task, e.target.value)}
-                                        >
-                                            {STATUSES.map(([value, label]) => (
-                                                <option key={value} value={value}>{label}</option>
-                                            ))}
-                                        </select>
-                                    </td>
-                                    <td>{cap(task.priority)}</td>
-                                    <td>
+                <table className="table-stack">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Project</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Tags</th>
+                            <th>Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {tasks.map((task) => (
+                            <tr key={task.id}>
+                                <td data-label="Title">
+                                    <a href={`/projects/${task.project_id}/tasks/${task.id}`}>{task.title}</a>
+                                </td>
+                                <td data-label="Project">{task.project?.name}</td>
+                                <td data-label="Status">
+                                    <select
+                                        value={task.status}
+                                        onChange={(e) => changeStatus(task, e.target.value)}
+                                    >
+                                        {STATUSES.map(([value, label]) => (
+                                            <option key={value} value={value}>{label}</option>
+                                        ))}
+                                    </select>
+                                </td>
+                                <td data-label="Priority">{cap(task.priority)}</td>
+                                <td data-label="Tags">
+                                    <span>
                                         {(task.tags ?? []).map((tag) => (
                                             <span key={tag.id} className="badge">{tag.name}</span>
                                         ))}
-                                    </td>
-                                    <td>{formatDate(task.due_date)}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                                    </span>
+                                </td>
+                                <td data-label="Due">{formatDate(task.due_date)}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             )}
 
             {meta.last_page > 1 && (

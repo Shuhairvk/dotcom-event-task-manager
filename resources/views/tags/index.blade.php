@@ -5,7 +5,7 @@
 @section('content')
 <h2>Tags</h2>
 
-<div class="card" style="margin-bottom:16px">
+<div class="card mb">
     <form action="{{ route('tags.store') }}" method="POST" novalidate>
         @csrf
         <label for="name">New tag</label>
@@ -20,7 +20,7 @@
     @if ($tags->isEmpty())
         <p class="muted">No tags yet.</p>
     @else
-        <table>
+        <table class="table-stack">
             <thead>
                 <tr>
                     <th>Name</th>
@@ -31,13 +31,13 @@
             <tbody>
                 @foreach ($tags as $tag)
                     <tr>
-                        <td><span class="badge">{{ $tag->name }}</span></td>
-                        <td>{{ $tag->tasks_count }}</td>
-                        <td>
+                        <td data-label="Name"><span class="badge">{{ $tag->name }}</span></td>
+                        <td data-label="Used on tasks">{{ $tag->tasks_count }}</td>
+                        <td data-label="Actions">
                             <div class="actions">
                                 <a href="{{ route('tags.edit', $tag) }}" class="btn btn-sm btn-secondary">Edit</a>
                                 <form action="{{ route('tags.destroy', $tag) }}" method="POST"
-                                      onsubmit="return confirm('Delete this tag? It will be removed from {{ $tag->tasks_count }} task(s). The tasks themselves are kept.');">
+                                      data-confirm="Delete this tag? It will be removed from {{ $tag->tasks_count }} task(s). The tasks themselves are kept.">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>

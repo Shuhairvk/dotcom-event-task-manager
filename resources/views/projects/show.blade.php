@@ -12,7 +12,7 @@
     </div>
 </div>
 
-<div class="card" style="margin-bottom:16px">
+<div class="card mb">
     <p>{{ $project->description ?: 'No description.' }}</p>
     <p class="muted">Deadline: {{ $project->deadline?->format('d M Y') ?? '-' }}</p>
 </div>
@@ -30,7 +30,7 @@
     @if ($tasks->isEmpty())
         <p class="muted">No tasks found.</p>
     @else
-        <table>
+        <table class="table-stack">
             <thead>
                 <tr>
                     <th>Title</th>
@@ -45,21 +45,23 @@
             <tbody>
                 @foreach ($tasks as $task)
                     <tr>
-                        <td><a href="{{ route('projects.tasks.show', [$project, $task]) }}">{{ $task->title }}</a></td>
-                        <td>{{ ucfirst(str_replace('_', ' ', $task->status)) }}</td>
-                        <td>{{ ucfirst($task->priority) }}</td>
-                        <td>{{ $task->assignee?->name ?? 'Unassigned' }}</td>
-                        <td>
-                            @foreach ($task->tags as $tag)
-                                <span class="badge">{{ $tag->name }}</span>
-                            @endforeach
+                        <td data-label="Title"><a href="{{ route('projects.tasks.show', [$project, $task]) }}">{{ $task->title }}</a></td>
+                        <td data-label="Status">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</td>
+                        <td data-label="Priority">{{ ucfirst($task->priority) }}</td>
+                        <td data-label="Assignee">{{ $task->assignee?->name ?? 'Unassigned' }}</td>
+                        <td data-label="Tags">
+                            <span>
+                                @foreach ($task->tags as $tag)
+                                    <span class="badge">{{ $tag->name }}</span>
+                                @endforeach
+                            </span>
                         </td>
-                        <td>{{ $task->due_date?->format('d M Y') ?? '-' }}</td>
-                        <td>
+                        <td data-label="Due">{{ $task->due_date?->format('d M Y') ?? '-' }}</td>
+                        <td data-label="Actions">
                             <div class="actions">
                                 <a href="{{ route('projects.tasks.edit', [$project, $task]) }}" class="btn btn-sm btn-secondary">Edit</a>
                                 <form action="{{ route('projects.tasks.destroy', [$project, $task]) }}" method="POST"
-                                      onsubmit="return confirm('Delete this task?');">
+                                      data-confirm="Delete this task?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-danger">Delete</button>

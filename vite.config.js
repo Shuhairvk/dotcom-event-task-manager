@@ -5,7 +5,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/js/my-tasks.jsx'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.js',
+                'resources/js/my-tasks.jsx',
+            ],
             refresh: true,
         }),
         react(),

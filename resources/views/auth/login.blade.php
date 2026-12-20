@@ -17,8 +17,8 @@
         <input type="password" id="password" name="password">
         @error('password') <div class="error">{{ $message }}</div> @enderror
 
-        <label style="font-weight: normal;">
-            <input type="checkbox" name="remember" value="1" style="width:auto"> Remember me
+        <label class="check-row">
+            <input type="checkbox" name="remember" value="1"> Remember me
         </label>
 
         <button type="submit" class="btn">Login</button>
