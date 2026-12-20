@@ -84,7 +84,7 @@ not scattered in the controllers.
 
 ## The React part
 
-I did not want to rewrite the whole app in React, because the forms and CRUD pages work
+I didn't the whole app in React, because the forms and CRUD pages work
 fine and are simpler in Blade. I used React for My tasks because it is the page that
 benefits most from being interactive.
 
